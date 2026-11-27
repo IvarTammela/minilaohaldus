@@ -49,6 +49,21 @@ public class Inventory {
         return result;
     }
 
+    /**
+     * Tooted valitud kategooriast (null = kõik kategooriad), sorteeritud antud viisil.
+     * Lao enda järjekorda see ei muuda, tagastatakse uus nimekiri.
+     */
+    public List<Product> list(String category, ProductSort sort) {
+        List<Product> result = new ArrayList<>();
+        for (Product product : products.values()) {
+            if (category == null || product.getCategory().equalsIgnoreCase(category)) {
+                result.add(product);
+            }
+        }
+        result.sort(sort.comparator());
+        return result;
+    }
+
     /** Kõik tooted, mis on antud päeval aegunud (praegu ainult toidukaubad). */
     public List<Product> findExpired(LocalDate today) {
         List<Product> result = new ArrayList<>();

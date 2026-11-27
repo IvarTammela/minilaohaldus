@@ -28,8 +28,9 @@ public class InventoryApp {
                 case "4" -> searchProduct();
                 case "5" -> showTotalValue();
                 case "6" -> showExpired();
+                case "7" -> showSortedAndFiltered();
                 case "0" -> running = false;
-                default -> ConsoleUi.error("Tundmatu valik. Sisesta number 0–6.");
+                default -> ConsoleUi.error("Tundmatu valik. Sisesta number 0–7.");
             }
         }
         ConsoleUi.info("Head aega!");
@@ -98,6 +99,25 @@ public class InventoryApp {
         }
         ConsoleUi.success("Leiti " + found.size() + " toode(t):");
         ConsoleUi.productTable(found);
+    }
+
+    private void showSortedAndFiltered() {
+        ConsoleUi.section("Sorteeri ja filtreeri");
+        System.out.println("   0 = kõik, 1 = ainult toit, 2 = ainult elektroonika");
+        int categoryChoice = input.readInt("Kategooria", 0, 2);
+        String category = switch (categoryChoice) {
+            case 1 -> "Toit";
+            case 2 -> "Elektroonika";
+            default -> null;
+        };
+
+        ProductSort[] sorts = ProductSort.values();
+        for (int i = 0; i < sorts.length; i++) {
+            System.out.println("   " + (i + 1) + " = " + sorts[i].getLabel());
+        }
+        ProductSort sort = sorts[input.readInt("Sorteeri", 1, sorts.length) - 1];
+
+        ConsoleUi.productTable(inventory.list(category, sort));
     }
 
     private void showExpired() {
