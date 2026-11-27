@@ -1,3 +1,4 @@
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -42,6 +43,17 @@ public class Inventory {
         List<Product> result = new ArrayList<>();
         for (Product product : products.values()) {
             if (product.getName().toLowerCase().contains(searched)) {
+                result.add(product);
+            }
+        }
+        return result;
+    }
+
+    /** Kõik tooted, mis on antud päeval aegunud (praegu ainult toidukaubad). */
+    public List<Product> findExpired(LocalDate today) {
+        List<Product> result = new ArrayList<>();
+        for (Product product : products.values()) {
+            if (product.isExpired(today)) {
                 result.add(product);
             }
         }

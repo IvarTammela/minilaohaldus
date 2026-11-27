@@ -1,3 +1,4 @@
+import java.time.LocalDate;
 import java.util.Scanner;
 
 /**
@@ -37,6 +38,16 @@ public class InputReader {
                 ConsoleUi.error("Arv peab olema vahemikus " + min + "–" + max + ".");
             } catch (NumberFormatException e) {
                 ConsoleUi.error("Sisesta täisarv.");
+            }
+        }
+    }
+
+    public LocalDate readDate(String label) {
+        while (true) {
+            try {
+                return FoodProduct.parseDate(readLine(label));
+            } catch (IllegalArgumentException e) {
+                ConsoleUi.error(e.getMessage());
             }
         }
     }

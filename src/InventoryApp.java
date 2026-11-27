@@ -1,3 +1,4 @@
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -26,8 +27,9 @@ public class InventoryApp {
                 case "3" -> changeQuantity();
                 case "4" -> searchProduct();
                 case "5" -> showTotalValue();
+                case "6" -> showExpired();
                 case "0" -> running = false;
-                default -> ConsoleUi.error("Tundmatu valik. Sisesta number 0–5.");
+                default -> ConsoleUi.error("Tundmatu valik. Sisesta number 0–6.");
             }
         }
         ConsoleUi.info("Head aega!");
@@ -52,7 +54,7 @@ public class InventoryApp {
 
         Product product;
         if (type == 1) {
-            String bestBefore = input.readText("Parim enne (nt 2026-12-31)");
+            LocalDate bestBefore = input.readDate("Parim enne (AAAA-KK-PP)");
             product = new FoodProduct(name, price, quantity, bestBefore);
         } else {
             int warranty = input.readInt("Garantii (kuudes)", 0, 120);
@@ -96,6 +98,18 @@ public class InventoryApp {
         }
         ConsoleUi.success("Leiti " + found.size() + " toode(t):");
         ConsoleUi.productTable(found);
+    }
+
+    private void showExpired() {
+        ConsoleUi.section("Aegunud tooted");
+        LocalDate today = LocalDate.now();
+        List<Product> expired = inventory.findExpired(today);
+        if (expired.isEmpty()) {
+            ConsoleUi.success("Aegunud tooteid pole (täna " + today + ").");
+            return;
+        }
+        ConsoleUi.error("Aegunud tooteid: " + expired.size() + " (täna " + today + ")");
+        ConsoleUi.productTable(expired);
     }
 
     private void showTotalValue() {

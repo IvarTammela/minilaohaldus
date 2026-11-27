@@ -46,6 +46,7 @@ public final class ConsoleUi {
         menuItem("3", "Muuda toote kogust");
         menuItem("4", "Otsi toodet nime järgi");
         menuItem("5", "Lao koguväärtus");
+        menuItem("6", "Aegunud toidukaubad");
         menuItem("0", "Välju");
     }
 

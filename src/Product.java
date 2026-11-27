@@ -1,3 +1,5 @@
+import java.time.LocalDate;
+
 /**
  * Üldine toode. Klass on abstraktne: päris toode on alati mingit kindlat liiki
  * (toidukaup, elektroonika), seega otse "new Product(...)" teha ei saa.
@@ -61,6 +63,14 @@ public abstract class Product {
 
     public boolean isOutOfStock() {
         return quantity == 0;
+    }
+
+    /**
+     * Kas toode on antud päeval aegunud. Üldiselt tooted ei aegu;
+     * alamklass, millel on säilivusaeg (FoodProduct), kirjutab selle üle.
+     */
+    public boolean isExpired(LocalDate today) {
+        return false;
     }
 
     /** Selle toote kogu laoseisu väärtus: hind korda kogus. */
