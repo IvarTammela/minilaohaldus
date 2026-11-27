@@ -31,8 +31,9 @@ public class InventoryApp {
                 case "5" -> showTotalValue();
                 case "6" -> showExpired();
                 case "7" -> showSortedAndFiltered();
+                case "8" -> removeProduct();
                 case "0" -> running = false;
-                default -> ConsoleUi.error("Tundmatu valik. Sisesta number 0–7.");
+                default -> ConsoleUi.error("Tundmatu valik. Sisesta number 0–8.");
             }
         }
         ConsoleUi.info("Head aega!");
@@ -103,6 +104,25 @@ public class InventoryApp {
         }
         ConsoleUi.success("Leiti " + found.size() + " toode(t):");
         ConsoleUi.productTable(found);
+    }
+
+    private void removeProduct() {
+        ConsoleUi.section("Toote eemaldamine");
+        String name = input.readText("Toote täpne nimi");
+        Product product = inventory.findByName(name);
+        if (product == null) {
+            ConsoleUi.error("Toodet \"" + name + "\" ei leitud.");
+            return;
+        }
+        String answer = input.readLine("Eemaldan \"" + product.getName() + "\" (" + product.getQuantity()
+                + " tk). Kas oled kindel? (j/e)");
+        if (!answer.equalsIgnoreCase("j")) {
+            ConsoleUi.info("Eemaldamine tühistatud.");
+            return;
+        }
+        inventory.removeByName(name);
+        ConsoleUi.success("Toode \"" + product.getName() + "\" eemaldatud.");
+        saveChanges();
     }
 
     /** Salvestab lao seisu pärast iga muudatust, et rakenduse sulgemisel midagi ei kaoks. */

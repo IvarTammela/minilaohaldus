@@ -32,6 +32,11 @@ public class Inventory {
         return true;
     }
 
+    /** Eemaldab toote täpse nime järgi. Tagastab eemaldatud toote või null, kui sellist polnud. */
+    public Product removeByName(String name) {
+        return products.remove(keyOf(name));
+    }
+
     /** Täpne otsing nime järgi. Tagastab null, kui toodet pole. */
     public Product findByName(String name) {
         return products.get(keyOf(name));

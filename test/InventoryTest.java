@@ -41,4 +41,18 @@ public class InventoryTest {
     public void tapneOtsingEiArvestaTyhikuidJaSuurtahti() {
         assertTrue(inventory.findByName("  kõrvaklapid ") != null);
     }
+
+    @Test
+    public void eemaldatudTootetPoleEnamLaos() {
+        Product removed = inventory.removeByName("USB-C LAADIJA");
+        assertEquals("USB-C laadija", removed.getName());
+        assertEquals(1, inventory.size());
+        assertTrue(inventory.findByName("USB-C laadija") == null);
+    }
+
+    @Test
+    public void olematuTooteEemaldamineEiMuudaLadu() {
+        assertTrue(inventory.removeByName("Pole olemas") == null);
+        assertEquals(2, inventory.size());
+    }
 }

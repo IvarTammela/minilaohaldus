@@ -48,6 +48,7 @@ public final class ConsoleUi {
         menuItem("5", "Lao koguväärtus");
         menuItem("6", "Aegunud toidukaubad");
         menuItem("7", "Sorteeri ja filtreeri");
+        menuItem("8", "Eemalda toode");
         menuItem("0", "Välju");
     }
 
