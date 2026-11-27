@@ -9,10 +9,12 @@ public class InventoryApp {
 
     private final Inventory inventory;
     private final InputReader input;
+    private final ProductRepository repository;
 
-    public InventoryApp(Inventory inventory, InputReader input) {
+    public InventoryApp(Inventory inventory, InputReader input, ProductRepository repository) {
         this.inventory = inventory;
         this.input = input;
+        this.repository = repository;
     }
 
     public void run() {
@@ -64,6 +66,7 @@ public class InventoryApp {
 
         inventory.addProduct(product);
         ConsoleUi.success("Toode \"" + product.getName() + "\" lisatud.");
+        saveChanges();
     }
 
     private void changeQuantity() {
@@ -84,6 +87,7 @@ public class InventoryApp {
                 product.decreaseQuantity(-change);
             }
             ConsoleUi.success("Uus kogus: " + product.getQuantity() + " tk");
+            saveChanges();
         } catch (IllegalArgumentException e) {
             ConsoleUi.error(e.getMessage());
         }
@@ -99,6 +103,15 @@ public class InventoryApp {
         }
         ConsoleUi.success("Leiti " + found.size() + " toode(t):");
         ConsoleUi.productTable(found);
+    }
+
+    /** Salvestab lao seisu pärast iga muudatust, et rakenduse sulgemisel midagi ei kaoks. */
+    private void saveChanges() {
+        try {
+            repository.save(inventory.getAllProducts());
+        } catch (StorageException e) {
+            ConsoleUi.error("Muudatus on mälus, aga faili salvestamine ebaõnnestus: " + e.getMessage());
+        }
     }
 
     private void showSortedAndFiltered() {
