@@ -1,0 +1,106 @@
+import java.util.List;
+
+/**
+ * Menüü ja kasutaja tegevused. Ei tegele ise andmetega (seda teeb Inventory)
+ * ega konsooli kujundusega (seda teeb ConsoleUi), vaid seob need kokku.
+ */
+public class InventoryApp {
+
+    private final Inventory inventory;
+    private final InputReader input;
+
+    public InventoryApp(Inventory inventory, InputReader input) {
+        this.inventory = inventory;
+        this.input = input;
+    }
+
+    public void run() {
+        ConsoleUi.banner();
+        boolean running = true;
+        while (running) {
+            ConsoleUi.menu();
+            String choice = input.readLine("Vali tegevus");
+            switch (choice) {
+                case "1" -> showAllProducts();
+                case "2" -> addProduct();
+                case "3" -> changeQuantity();
+                case "4" -> searchProduct();
+                case "5" -> showTotalValue();
+                case "0" -> running = false;
+                default -> ConsoleUi.error("Tundmatu valik. Sisesta number 0–5.");
+            }
+        }
+        ConsoleUi.info("Head aega!");
+    }
+
+    private void showAllProducts() {
+        ConsoleUi.section("Kõik tooted");
+        ConsoleUi.productTable(inventory.getAllProducts());
+    }
+
+    private void addProduct() {
+        ConsoleUi.section("Uus toode");
+        System.out.println("   1 = toidukaup, 2 = elektroonika");
+        int type = input.readInt("Toote liik", 1, 2);
+        String name = input.readText("Nimi");
+        if (inventory.findByName(name) != null) {
+            ConsoleUi.error("Selle nimega toode on juba laos. Kasuta koguse muutmist.");
+            return;
+        }
+        double price = input.readPrice("Hind (€)");
+        int quantity = input.readInt("Kogus", 0, Integer.MAX_VALUE);
+
+        Product product;
+        if (type == 1) {
+            String bestBefore = input.readText("Parim enne (nt 2026-12-31)");
+            product = new FoodProduct(name, price, quantity, bestBefore);
+        } else {
+            int warranty = input.readInt("Garantii (kuudes)", 0, 120);
+            product = new ElectronicProduct(name, price, quantity, warranty);
+        }
+
+        inventory.addProduct(product);
+        ConsoleUi.success("Toode \"" + product.getName() + "\" lisatud.");
+    }
+
+    private void changeQuantity() {
+        ConsoleUi.section("Koguse muutmine");
+        String name = input.readText("Toote täpne nimi");
+        Product product = inventory.findByName(name);
+        if (product == null) {
+            ConsoleUi.error("Toodet \"" + name + "\" ei leitud.");
+            return;
+        }
+        ConsoleUi.info(product.getName() + ": laos praegu " + product.getQuantity() + " tk");
+        int change = input.readInt("Muutus (nt 5 lisab, -3 eemaldab)", Integer.MIN_VALUE, Integer.MAX_VALUE);
+
+        try {
+            if (change > 0) {
+                product.increaseQuantity(change);
+            } else if (change < 0) {
+                product.decreaseQuantity(-change);
+            }
+            ConsoleUi.success("Uus kogus: " + product.getQuantity() + " tk");
+        } catch (IllegalArgumentException e) {
+            ConsoleUi.error(e.getMessage());
+        }
+    }
+
+    private void searchProduct() {
+        ConsoleUi.section("Otsing");
+        String text = input.readText("Otsitav nimi või nime osa");
+        List<Product> found = inventory.searchByName(text);
+        if (found.isEmpty()) {
+            ConsoleUi.error("Ühtegi toodet ei leitud.");
+            return;
+        }
+        ConsoleUi.success("Leiti " + found.size() + " toode(t):");
+        ConsoleUi.productTable(found);
+    }
+
+    private void showTotalValue() {
+        ConsoleUi.section("Koguväärtus");
+        ConsoleUi.productTable(inventory.getAllProducts());
+        ConsoleUi.totalBox(inventory.getTotalValue(), inventory.size());
+    }
+}
